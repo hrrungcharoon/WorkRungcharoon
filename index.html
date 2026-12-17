@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ฮารุ · ระบบงานรุ่งจรูญ</title>
+<meta name="theme-color" content="#dff0ff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="ฮารุ">
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing:border-box; }
+  html, body { margin:0; min-height:100%; font-family:'Sarabun',sans-serif; color:#1f2933;
+    background:linear-gradient(180deg,#cfe8ff 0,#eaf5ff 280px,#f2f8fe 700px) fixed, #f2f8fe; }
+  .wrap { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 22px) 18px 30px; }
+  .hello { display:flex; gap:14px; align-items:center; margin-bottom:20px; }
+  .hello img { width:72px; height:72px; border-radius:20px; box-shadow:0 8px 20px -8px rgba(29,95,191,.45); }
+  .hello img:active { animation:hop .5s; }
+  .hello h1 { font-family:'Prompt',sans-serif; font-size:20px; margin:0; color:#0c4a6e; }
+  .hello small { color:#5b6b7c; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  .tile { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-decoration:none; color:inherit; cursor:pointer;
+    background:#fff; border:1px solid #b9d7f3; border-radius:20px; padding:16px; min-height:118px; font:inherit; text-align:left;
+    box-shadow:0 6px 16px -12px rgba(29,95,191,.5); transition:transform .12s; -webkit-tap-highlight-color:transparent; }
+  .tile:active { transform:scale(.97); }
+  .tile.big { grid-column:1/-1; flex-direction:row; align-items:center; min-height:0; background:linear-gradient(100deg,#1d5fbf,#3b82f6); color:#fff; border:0; }
+  .tile.big small { color:#dbeafe; }
+  .ic { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:24px; flex:none; }
+  .tile.big .ic { background:rgba(255,255,255,.2); width:54px; height:54px; font-size:28px; }
+  .tile b { font-family:'Prompt',sans-serif; font-weight:600; font-size:15.5px; }
+  .tile small { color:#5b6b7c; font-size:12.5px; line-height:1.35; }
+  .foot { text-align:center; color:#8a99a8; font-size:12px; margin-top:22px; }
+  /* หน้าระบบอนุมัติ (เปิดทับเต็มจอ) */
+  #sys { position:fixed; inset:0; background:#f2f8fe; display:none; z-index:5; }
+  #sys.on { display:block; }
+  #sys iframe { width:100%; height:100%; border:0; padding-top:env(safe-area-inset-top); }
+  #home { position:fixed; left:12px; bottom:calc(env(safe-area-inset-bottom) + 12px); z-index:6; display:none;
+    width:46px; height:46px; border-radius:50%; border:1px solid #b9d7f3; background:rgba(255,255,255,.95); font-size:20px;
+    box-shadow:0 6px 16px -6px rgba(29,95,191,.5); }
+  #sys.on ~ #home { display:block; }
+  #load { position:absolute; inset:0; display:grid; place-items:center; color:#0c4a6e; text-align:center; }
+  #load img { width:90px; border-radius:22px; animation:hop 1s infinite; }
+  @keyframes hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+</style>
+</head>
+<body>
+<!--
+  ★ ตั้งค่าครั้งเดียว: แก้ลิงก์ในกล่อง LINKS ด้านล่าง (ใส่ลิงก์ /exec ของระบบ, ลิงก์ไฟล์ทะเบียน, ลิงก์แชนแนล Teams)
+-->
+<div class="wrap">
+  <div class="hello">
+    <img src="icon-192.png" alt="ฮารุ">
+    <div><h1 id="greet">สวัสดีครับ</h1><small>บริษัท รุ่งจรูญ แอนด์ ซันส์ จำกัด · ระบบงานออนไลน์</small></div>
+  </div>
+  <div class="grid" id="grid"></div>
+  <div class="foot">ฮารุ ผู้ช่วยระบบเอกสาร 🐰</div>
+</div>
+
+<div id="sys"><div id="load"><div><img src="icon-192.png" alt=""><p>กำลังเปิดระบบอนุมัติ…</p></div></div></div>
+<button id="home" title="กลับหน้าเมนูแอป" onclick="closeSys()">🏠</button>
+
+<script>
+  /* ===================== ตั้งค่าลิงก์ตรงนี้ ===================== */
+  var LINKS = {
+    app: 'https://script.google.com/macros/s/AKfycbyTCdS1fgxLND-qV4frJ22CNUtcl33jP0Cc745p2dgkffSdjFLvv4zDz3j1WQWjG2BH6g/exec',
+    sharepoint: 'https:\/\/rungcharoonandsons.sharepoint.com/sites/RungcharoonSonsCo.Ltd/Shared Documents/ระบบอนุมัติเอกสารออนไลน์',
+    register: '',   /* ลิงก์ไฟล์ Register.xlsx (เปิดไฟล์ใน SharePoint → แชร์ → คัดลอกลิงก์) ว่างไว้ = เปิดโฟลเดอร์แทน */
+    teams: '',      /* ลิงก์แชนแนล Teams (ที่แชนแนล กด … → รับลิงก์ไปยังแชนแนล) ว่างไว้ = เปิดแอป Teams */
+    line: 'https:\/\/line.me/R/ti/p/%40297zqazb'
+  };
+  /* ============================================================ */
+
+  var TILES = [
+    { big: true, ic: '📋', t: 'ระบบอนุมัติเอกสาร', d: 'PR/PO · เอกสารแผนก · งาน/โครงการ', go: openSys },
+    { ic: '🗂️', bg: '#e0f2fe', t: 'คลังเอกสาร', d: 'ไฟล์ที่อนุมัติแล้วใน SharePoint', url: function () { return LINKS.sharepoint; } },
+    { ic: '📊', bg: '#dcfce7', t: 'ทะเบียนเอกสาร', d: 'Register.xlsx', url: function () { return LINKS.register || LINKS.sharepoint; } },
+    { ic: '💬', bg: '#ede9fe', t: 'Teams', d: 'แชนแนลระบบอนุมัติเอกสาร', url: function () { return LINKS.teams || 'https:\/\/teams.microsoft.com'; } },
+    { ic: '🐰', bg: '#dcfce7', t: 'แชทกับฮารุ', d: 'ถามทาง LINE', url: function () { return LINKS.line; } }
+  ];
+
+  var h = new Date().getHours();
+  document.getElementById('greet').textContent = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+
+  document.getElementById('grid').innerHTML = TILES.map(function (x, i) {
+    return '<button class="tile' + (x.big ? ' big' : '') + '" onclick="tap(' + i + ')">' +
+      '<span class="ic" style="background:' + (x.bg || '') + '">' + x.ic + '</span>' +
+      '<span><b>' + x.t + '</b><br><small>' + x.d + '</small></span></button>';
+  }).join('');
+
+  function tap(i) {
+    var x = TILES[i];
+    if (x.go) return x.go();
+    window.open(encodeURI(decodeURI(x.url())), '_blank');   /* SharePoint/Teams/LINE เปิดในแอปของมันเอง (ถ้ามีในเครื่อง) */
+  }
+
+  var frame = null;
+  function loadSys() {
+    if (frame || LINKS.app.indexOf('/exec') < 0) return;
+    frame = document.createElement('iframe');
+    frame.src = LINKS.app; frame.title = 'ระบบอนุมัติเอกสารออนไลน์';
+    frame.allow = 'clipboard-read; clipboard-write; camera; fullscreen';
+    frame.style.visibility = 'hidden';
+    frame.onload = function () { frame.style.visibility = 'visible'; document.getElementById('load').style.display = 'none'; };
+    document.getElementById('sys').appendChild(frame);
+  }
+  function openSys() {
+    if (LINKS.app.indexOf('/exec') < 0) { alert('ยังไม่ได้ใส่ลิงก์ระบบในไฟล์ index.html (LINKS.app)'); return; }
+    if (!navigator.onLine) { alert('ไม่มีอินเทอร์เน็ต'); return; }
+    loadSys(); document.getElementById('sys').classList.add('on');
+    history.pushState({ sys: 1 }, '');
+  }
+  function closeSys() { if (history.state && history.state.sys) history.back(); else document.getElementById('sys').classList.remove('on'); }
+  window.addEventListener('popstate', function () { document.getElementById('sys').classList.remove('on'); });   /* ปุ่มย้อนกลับของมือถือ = กลับหน้าเมนู */
+
+  if (navigator.onLine) setTimeout(loadSys, 300);   /* โหลดระบบรอไว้ก่อน กดแล้วเปิดไว */
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>

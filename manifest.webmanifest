@@ -1,0 +1,17 @@
+{
+  "name": "ฮารุ - ระบบงานออนไลน์ รุ่งจรูญ แอนด์ ซันส์",
+  "short_name": "ฮารุ",
+  "description": "ระบบอนุมัติเอกสาร PR/PO และเอกสารแผนก",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#dff0ff",
+  "theme_color": "#dff0ff",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
