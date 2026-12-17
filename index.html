@@ -42,6 +42,10 @@
     width:46px; height:46px; border-radius:50%; border:1px solid #b9d7f3; background:rgba(255,255,255,.95); font-size:20px;
     box-shadow:0 6px 16px -6px rgba(29,95,191,.5); }
   #sys.on ~ #home { display:block; }
+  #help { position:fixed; left:70px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 14px); z-index:7; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
+    background:#fff; border:1px solid #b9d7f3; border-radius:16px; padding:8px 10px; box-shadow:0 8px 20px -8px rgba(29,95,191,.45); font-size:14px; color:#0c4a6e; }
+  #help button { border:1px solid #1d5fbf; background:#1d5fbf; color:#fff; border-radius:10px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
+  #help button.x { background:#fff; color:#5b6b7c; border-color:#d6e4f2; margin-left:auto; }
   #load { position:absolute; inset:0; display:grid; place-items:center; color:#0c4a6e; text-align:center; }
   #load img { width:90px; border-radius:22px; animation:hop 1s infinite; }
   @keyframes hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
@@ -67,7 +71,7 @@
 <script>
   /* ===================== ตั้งค่าลิงก์ตรงนี้ ===================== */
   var LINKS = {
-    app: 'วางลิงก์ระบบที่ลงท้ายด้วย /exec ตรงนี้',
+    app: 'https:\/\/script.google.com/macros/s/AKfycbyTCdS1fgxLND-qV4frJ22CNUtcl33jP0Cc745p2dgkffSdjFLvv4zDz3j1WQWjG2BH6g/exec',
     sharepoint: 'https:\/\/rungcharoonandsons.sharepoint.com/sites/RungcharoonSonsCo.Ltd/Shared Documents/ระบบอนุมัติเอกสารออนไลน์',
     register: '',   /* ค่าเริ่มต้น — ระบบจะส่งลิงก์จริงมาให้จากหน้าผู้ดูแลระบบ */
     teams: '',
@@ -117,35 +121,47 @@
     frame.src = LINKS.app; frame.title = 'ระบบอนุมัติเอกสารออนไลน์';
     frame.allow = 'clipboard-read; clipboard-write; camera; fullscreen';
     frame.style.visibility = 'hidden';
+    frame.onload = function () { frame.style.visibility = 'visible'; document.getElementById('load').style.display = 'none'; };
     document.getElementById('sys').appendChild(frame);
     /* รอสัญญาณ "ระบบโหลดแล้ว" จากหน้าระบบ — ถ้าไม่มาใน 12 วินาที แปลว่าเปิดในแอปไม่ได้ */
     clearTimeout(window._failT);
-    window._failT = setTimeout(function () { if (!ready) showFail(); }, 12000);
+    window._failT = setTimeout(function () { if (!ready) showHelp(); }, 10000);
   }
   var ready = false;
   window.addEventListener('message', function (e) {
     if (e.data && e.data.haru === 'ready') {
-      ready = true; clearTimeout(window._failT);
+      ready = true; clearTimeout(window._failT); hideHelp();
       frame.style.visibility = 'visible'; document.getElementById('load').style.display = 'none';
     }
   });
-  function showFail() {
-    document.getElementById('load').style.display = 'grid';
-    document.getElementById('load').innerHTML = '<div style="max-width:420px;padding:20px"><img src="icon-192.png" alt="" style="animation:none">' +
-      '<p><b>เปิดระบบในแอปไม่ขึ้น</b></p><p style="color:#5b6b7c;font-size:14px">กดเปิดในเบราว์เซอร์แทนได้เลย<br>(ผู้ดูแล: ตรวจ Deploy → Who has access = Anyone และลิงก์ต้องลงท้ายด้วย /exec)</p>' +
-      '<p><button class="tile big" style="display:inline-flex;min-height:0;padding:12px 18px" onclick="window.open(LINKS.app,\'_blank\')">เปิดในเบราว์เซอร์</button></p>' +
-      '<p><a href="#" onclick="location.reload();return false">ลองใหม่</a></p></div>';
+  /* แถบช่วยเหลือด้านล่าง (ไม่บังหน้าระบบ) — ขึ้นเมื่อยังไม่ได้รับสัญญาณจากระบบใน 10 วินาที */
+  function showHelp() {
+    if (document.getElementById('help')) return;
+    var b = document.createElement('div'); b.id = 'help';
+    b.innerHTML = '<span>ระบบไม่ขึ้น?</span>' +
+      '<button onclick="window.open(LINKS.app,\'_blank\')">เปิดในเบราว์เซอร์</button>' +
+      '<button onclick="goDirect()">เปิดแบบเต็มหน้าต่างเสมอ</button>' +
+      '<button class="x" onclick="hideHelp()" title="ปิด">✕</button>';
+    document.body.appendChild(b);
   }
+  function hideHelp() { var b = document.getElementById('help'); if (b) b.remove(); }
+  /* โหมดเปิดตรง: กดปุ่มระบบแล้วเปิดหน้าระบบเต็มหน้าต่าง (ไม่ฝังในแอป) — จำไว้ในเครื่องนี้ */
+  function goDirect() { try { localStorage.removeItem('haru_embed'); } catch (e) {} location.href = LINKS.app; }
   function openSys() {
     if (LINKS.app.indexOf('/exec') < 0) { alert('ยังไม่ได้ใส่ลิงก์ระบบในไฟล์ index.html (LINKS.app)'); return; }
     if (!navigator.onLine) { alert('ไม่มีอินเทอร์เน็ต'); return; }
+    /* ค่าเริ่มต้น: เปิดหน้าระบบตรงในหน้าต่างแอป (เบราว์เซอร์รุ่นใหม่มักบล็อกการฝังเว็บ Google)
+       ถ้าอยากลองแบบฝังในแอป: ตั้ง localStorage haru_embed = 1 */
+    var embed = false; try { embed = localStorage.getItem('haru_embed') === '1'; } catch (e) {}
+    if (!embed) { location.href = LINKS.app; return; }
     loadSys(); document.getElementById('sys').classList.add('on');
     history.pushState({ sys: 1 }, '');
   }
   function closeSys() { if (history.state && history.state.sys) history.back(); else document.getElementById('sys').classList.remove('on'); }
   window.addEventListener('popstate', function () { document.getElementById('sys').classList.remove('on'); });   /* ปุ่มย้อนกลับของมือถือ = กลับหน้าเมนู */
 
-  if (navigator.onLine) setTimeout(loadSys, 300);   /* โหลดระบบรอไว้ก่อน กดแล้วเปิดไว */
+  var _embed = false; try { _embed = localStorage.getItem('haru_embed') === '1'; } catch (e) {}
+  if (navigator.onLine && _embed) setTimeout(loadSys, 300);   /* โหลดระบบรอไว้ก่อน กดแล้วเปิดไว */
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>

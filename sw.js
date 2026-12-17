@@ -1,5 +1,5 @@
 /* เก็บแค่หน้าเปิดแอปและไอคอนไว้ในเครื่อง (ตัวระบบจริงโหลดจากออนไลน์ทุกครั้ง ข้อมูลจึงเป็นปัจจุบันเสมอ) */
-var CACHE = 'haru-app-v1';
+var CACHE = 'haru-app-v2';
 var FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png', 'favicon.png'];
 
 self.addEventListener('install', function (e) {
