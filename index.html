@@ -3,165 +3,336 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ฮารุ · ระบบงานรุ่งจรูญ</title>
-<meta name="theme-color" content="#dff0ff">
+<title>NEXTRCS · ระบบงานรุ่งจรูญ</title>
+<meta name="theme-color" content="#eef6ff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="ฮารุ">
-<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600&family=Sarabun:wght@400;600&display=swap" rel="stylesheet">
+<meta name="apple-mobile-web-app-title" content="NEXTRCS">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600&family=Prompt:wght@600;700&display=swap" rel="stylesheet">
 <style>
+  :root { --sky:#4fa3f7; --blue:#1d5fbf; --deep:#16408a; --ink:#16263a; --mute:#5f6f82; --line:#dbe8f6; --glow:#38bdf8; }
   * { box-sizing:border-box; }
-  html, body { margin:0; min-height:100%; font-family:'Sarabun',sans-serif; color:#1f2933;
-    background:linear-gradient(180deg,#cfe8ff 0,#eaf5ff 280px,#f2f8fe 700px) fixed, #f2f8fe; }
-  .wrap { max-width:560px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 22px) 18px 30px; }
-  .hello { display:flex; gap:14px; align-items:center; margin-bottom:20px; }
-  .hello img { width:72px; height:72px; border-radius:20px; box-shadow:0 8px 20px -8px rgba(29,95,191,.45); }
-  .hello img:active { animation:hop .5s; }
-  .hello h1 { font-family:'Prompt',sans-serif; font-size:20px; margin:0; color:#0c4a6e; }
-  .hello small { color:#5b6b7c; }
+  html, body { margin:0; min-height:100%; }
+  body { font-family:'IBM Plex Sans Thai',sans-serif; color:var(--ink); background:linear-gradient(180deg,#f4f9ff 0%,#eaf3ff 100%) fixed; -webkit-font-smoothing:antialiased; }
+  button { font:inherit; }
+
+  /* ---------- โลโก้ NEXTRCS (ตัว X เป็นเส้นใยไขว้กัน) ---------- */
+  .wm { display:inline-flex; align-items:center; font-family:'Prompt',sans-serif; font-weight:700; letter-spacing:.035em; line-height:1; white-space:nowrap; user-select:none; }
+  .wm .t { background:linear-gradient(90deg,var(--c1),var(--c2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .wm .t1 { --c1:#56a8f8; --c2:#3f8fef; }
+  .wm .t2 { --c1:#2f7ae0; --c2:#1d5fbf; }
+  .wm svg.wx { height:.86em; width:.78em; margin:0 .015em; overflow:visible; transform:translateY(-.02em); }
+
+  /* ---------- พื้นหลังเส้นใย + ปุยฝ้าย ---------- */
+  .bg { position:fixed; inset:0; z-index:-1; overflow:hidden; pointer-events:none; }
+  .bg svg { position:absolute; opacity:.55; }
+  .bg .f1 { right:-120px; top:-40px; width:620px; }
+  .bg .f2 { left:-160px; bottom:-60px; width:560px; transform:scaleX(-1) rotate(8deg); opacity:.35; }
+  .puff { position:absolute; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff 0,#f3f9ff 45%,rgba(214,233,255,.0) 70%); filter:blur(1px); }
+
+  /* ---------- หน้าเมนู ---------- */
+  .wrap { max-width:1080px; margin:0 auto; padding:calc(env(safe-area-inset-top) + 18px) 18px calc(env(safe-area-inset-bottom) + 24px); }
+  .top { display:flex; align-items:center; gap:14px; }
+  .top .wm { font-size:30px; }
+  .top .sub { display:none; border-left:1px solid var(--line); padding-left:14px; font-size:13px; color:var(--mute); line-height:1.4; }
+  .top .sub b { color:var(--ink); font-weight:600; display:block; font-size:14px; }
+  .hero { position:relative; margin:18px 0 18px; padding:2px 2px 4px; overflow:hidden; }
+  .hero h1 { margin:0; font-size:24px; font-weight:600; line-height:1.35; color:var(--ink); }
+  .hero p { margin:6px 0 0; color:var(--mute); font-size:14px; }
+  .hero .deco { display:none; }
   .grid { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
-  .tile { display:flex; flex-direction:column; align-items:flex-start; gap:8px; text-decoration:none; color:inherit; cursor:pointer;
-    background:#fff; border:1px solid #b9d7f3; border-radius:20px; padding:16px; min-height:118px; font:inherit; text-align:left;
-    box-shadow:0 6px 16px -12px rgba(29,95,191,.5); transition:transform .12s; -webkit-tap-highlight-color:transparent; }
+  .tile { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px; min-height:120px; padding:16px 10px;
+    border:1px solid #e3edf8; border-radius:18px; background:rgba(255,255,255,.92); color:var(--ink); cursor:pointer; text-align:center;
+    box-shadow:0 1px 2px rgba(22,64,138,.05),0 10px 24px -14px rgba(22,64,138,.28); transition:transform .14s, box-shadow .14s; -webkit-tap-highlight-color:transparent; }
+  .tile:hover { transform:translateY(-2px); box-shadow:0 2px 4px rgba(22,64,138,.06),0 16px 30px -14px rgba(22,64,138,.35); }
   .tile:active { transform:scale(.97); }
-  .tile.big { grid-column:1/-1; flex-direction:row; align-items:center; min-height:0; background:linear-gradient(100deg,#1d5fbf,#3b82f6); color:#fff; border:0; }
-  .tile.big small { color:#dbeafe; }
-  .ic { width:44px; height:44px; border-radius:14px; display:grid; place-items:center; font-size:24px; flex:none; }
-  .tile.big .ic { background:rgba(255,255,255,.2); width:54px; height:54px; font-size:28px; }
-  .tile b { font-family:'Prompt',sans-serif; font-weight:600; font-size:15.5px; }
-  .tile small { color:#5b6b7c; font-size:12.5px; line-height:1.35; }
-  .foot { text-align:center; color:#8a99a8; font-size:12px; margin-top:22px; }
-  /* หน้าระบบอนุมัติ (เปิดทับเต็มจอ) */
-  #sys { position:fixed; inset:0; background:#f2f8fe; display:none; z-index:5; }
-  #sys.on { display:block; }
-  #sys iframe { width:100%; height:100%; border:0; padding-top:env(safe-area-inset-top); }
-  #home { position:fixed; left:12px; bottom:calc(env(safe-area-inset-bottom) + 12px); z-index:6; display:none;
-    width:46px; height:46px; border-radius:50%; border:1px solid #b9d7f3; background:rgba(255,255,255,.95); font-size:20px;
-    box-shadow:0 6px 16px -6px rgba(29,95,191,.5); }
-  #sys.on ~ #home { display:block; }
-  #help { position:fixed; left:70px; right:12px; bottom:calc(env(safe-area-inset-bottom) + 14px); z-index:7; display:flex; gap:8px; align-items:center; flex-wrap:wrap;
-    background:#fff; border:1px solid #b9d7f3; border-radius:16px; padding:8px 10px; box-shadow:0 8px 20px -8px rgba(29,95,191,.45); font-size:14px; color:#0c4a6e; }
-  #help button { border:1px solid #1d5fbf; background:#1d5fbf; color:#fff; border-radius:10px; padding:6px 10px; font:inherit; font-size:13px; cursor:pointer; }
-  #help button.x { background:#fff; color:#5b6b7c; border-color:#d6e4f2; margin-left:auto; }
-  #load { position:absolute; inset:0; display:grid; place-items:center; color:#0c4a6e; text-align:center; }
-  #load img { width:90px; border-radius:22px; animation:hop 1s infinite; }
-  @keyframes hop { 0%,100% { transform:translateY(0); } 50% { transform:translateY(-10px); } }
+  .tile svg { width:34px; height:34px; }
+  .tile b { font-weight:600; font-size:15px; line-height:1.3; }
+  .tile small { color:var(--mute); font-size:12px; margin-top:-6px; }
+  .tile.pri { background:linear-gradient(140deg,#4fa3f7 0%,#2f78de 55%,#1d5fbf 100%); color:#fff; border:0; box-shadow:0 14px 28px -12px rgba(29,95,191,.6); }
+  .tile.pri small { color:#dbeafe; }
+  .foot { text-align:center; color:#8797aa; font-size:12px; margin-top:26px; }
+  @media (min-width:760px) {
+    .wrap { padding-top:22px; }
+    .top { background:rgba(255,255,255,.75); backdrop-filter:blur(10px); border:1px solid #e6eef8; border-radius:18px; padding:12px 20px; }
+    .top .wm { font-size:28px; }
+    .top .sub { display:block; }
+    .hero { margin:20px 0; padding:28px 30px; border-radius:20px; background:rgba(255,255,255,.85); border:1px solid #e3edf8; box-shadow:0 10px 30px -18px rgba(22,64,138,.3); }
+    .hero h1 { font-size:28px; }
+    .hero .deco { display:block; position:absolute; right:-20px; top:-10px; width:520px; height:200px; opacity:.6; pointer-events:none; }
+    .grid { grid-template-columns:repeat(4,1fr); gap:16px; }
+    .tile { min-height:150px; }
+    .tile svg { width:40px; height:40px; }
+    .tile b { font-size:16px; }
+  }
+
+  /* ---------- หน้ารอโหลด (6 เฟรม) ---------- */
+  #splash { position:fixed; inset:0; z-index:50; display:grid; place-items:center; background:radial-gradient(circle at 50% 45%,#f7fbff 0,#eaf4ff 70%); transition:opacity .45s, visibility .45s; }
+  #splash.out { opacity:0; visibility:hidden; }
+  #splash.bright { background:radial-gradient(circle at 50% 45%,#fff 0,#f2f8ff 45%,#e6f1ff 80%); }
+  .stage { --s:min(80vw,360px); position:relative; width:var(--s); height:var(--s); }
+  .stage > svg { position:absolute; inset:0; width:100%; height:100%; overflow:visible; }
+  .stage .wm { position:absolute; left:50%; top:50%; transform:translate(-50%,-52%); font-size:calc(var(--s) * .128); }
+  .status { margin-top:18px; text-align:center; font-size:15px; color:#33475e; min-height:1.4em; letter-spacing:.01em; }
+  .skip { position:absolute; bottom:calc(env(safe-area-inset-bottom) + 18px); left:0; right:0; text-align:center; font-size:12px; color:#9aa9ba; }
+
+  .strand { fill:none; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; }
+  .nline { fill:none; stroke-linecap:round; stroke-linejoin:round; stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; }
+  .ring { fill:none; stroke-linecap:round; stroke-dasharray:1 1; stroke-dashoffset:1; opacity:0; }
+  .spark line { stroke:var(--glow); stroke-width:2.2; stroke-linecap:round; opacity:0; }
+  #splash .wm .p { opacity:0; }
+
+  /* เล่นทีละเฟรม: คลาส f1…f6 ถูกเติมที่ #splash ตามเวลา */
+  #splash.f1 .s-a { animation:draw .9s ease-out forwards, fadeIn .3s forwards; }
+  #splash.f1 .s-a.d2 { animation-delay:.12s, .12s; }
+  #splash.f1 .s-a.d3 { animation-delay:.24s, .24s; }
+  #splash.f2 .s-b { animation:draw .8s ease-in-out forwards, fadeIn .3s forwards; }
+  #splash.f2 #strands { animation:twist 1.3s ease-in-out forwards; }
+  #splash.f3 #strands { animation:twist 1.3s ease-in-out forwards, fadeOut .5s .15s forwards; }
+  #splash.f3 .nline { animation:draw .75s ease-out forwards, fadeIn .2s forwards; }
+  #splash.f3 .nline.d2 { animation-delay:.08s, .08s; } #splash.f3 .nline.d3 { animation-delay:.16s, .16s; }
+  #splash.f3 #nglow { animation:pulse 1.2s ease-in-out infinite; }
+  #splash.f4 #ngroup { animation:fadeOut .45s forwards; }
+  #splash.f4 .wm .p.n, #splash.f4 .wm .p.e { animation:pop .45s ease-out forwards; }
+  #splash.f4 .wm .p.r { animation:half .5s .15s ease-out forwards; }
+  #splash.f5 .wm .p.r { animation:toFull .45s ease-out forwards; }
+  #splash.f5 .ring { animation:draw .9s cubic-bezier(.5,.1,.3,1) forwards, fadeIn .2s forwards; }
+  #splash.f5 .ring.thin { animation-delay:.1s, .1s; }
+  #splash.f6 .ring { stroke-dashoffset:0; opacity:1; }
+  #splash.f6 .spark line { animation:burst .6s ease-out forwards; }
+  #splash.f6 .halo { animation:fadeIn .5s forwards; }
+  #splash.hold #ngroup { animation:none; opacity:1; }
+  #splash.hold .ring.spin { opacity:1; stroke-dasharray:.25 .75; stroke-dashoffset:0; transform-origin:200px 200px; animation:spin 1s linear infinite; }
+
+  @keyframes draw { to { stroke-dashoffset:0; } }
+  @keyframes fadeIn { to { opacity:1; } }
+  @keyframes fadeOut { from { opacity:1; } to { opacity:0; } }
+  @keyframes twist { from { transform:rotate(0) scale(1); } to { transform:rotate(28deg) scale(.82); } }
+  @keyframes pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+  @keyframes pop { from { opacity:0; transform:scale(.9); } to { opacity:1; transform:none; } }
+  @keyframes half { from { opacity:0; } to { opacity:.5; } }
+  @keyframes toFull { from { opacity:.5; } to { opacity:1; } }
+  @keyframes burst { 0% { opacity:0; stroke-dasharray:0 20; } 30% { opacity:1; } 100% { opacity:0; stroke-dasharray:12 20; stroke-dashoffset:-10; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  #strands { transform-origin:200px 200px; }
+  .wm .p { display:inline-block; }
+  @media (prefers-reduced-motion:reduce) { #splash * { animation-duration:.01s !important; animation-delay:0s !important; } }
 </style>
 </head>
 <body>
 <!--
   ★ ตั้งค่าครั้งเดียว: ใส่ลิงก์ระบบ (/exec) ในบรรทัด app: ด้านล่าง
-    ลิงก์ปุ่มอื่นๆ (คลังเอกสาร / ทะเบียน / Teams / LINE) ตั้งได้ในระบบ: ผู้ดูแลระบบ → ตั้งค่าทั่วไป → ปุ่มในแอปฮารุ
+    ลิงก์ปุ่มอื่นๆ (SharePoint / ทะเบียน / Teams / คู่มือ) ตั้งได้ในระบบ: ผู้ดูแลระบบ → ตั้งค่าทั่วไป → ปุ่มในแอป NEXTRCS
 -->
-<div class="wrap">
-  <div class="hello">
-    <img src="icon-192.png" alt="ฮารุ">
-    <div><h1 id="greet">สวัสดีครับ</h1><small>บริษัท รุ่งจรูญ แอนด์ ซันส์ จำกัด · ระบบงานออนไลน์</small></div>
-  </div>
-  <div class="grid" id="grid"></div>
-  <div class="foot">ฮารุ ผู้ช่วยระบบเอกสาร 🐰</div>
+
+<!-- พื้นหลัง -->
+<div class="bg" aria-hidden="true">
+  <svg class="f1" viewBox="0 0 620 360"><g fill="none" stroke="#7fb6f4" stroke-linecap="round">
+    <path d="M20 330 C 180 300 300 120 610 40" stroke-width="1.4"/><path d="M40 345 C 210 300 320 150 615 70" stroke-width="1" opacity=".7"/>
+    <path d="M70 352 C 240 310 350 180 618 100" stroke-width=".8" opacity=".5"/><path d="M0 300 C 160 280 270 90 600 10" stroke-width=".8" opacity=".5"/>
+    <path d="M110 358 C 270 320 380 210 620 135" stroke-width=".6" opacity=".35"/></g></svg>
+  <svg class="f2" viewBox="0 0 620 360"><g fill="none" stroke="#7fb6f4" stroke-linecap="round">
+    <path d="M20 330 C 180 300 300 120 610 40" stroke-width="1.2"/><path d="M40 345 C 210 300 320 150 615 70" stroke-width=".9" opacity=".7"/>
+    <path d="M70 352 C 240 310 350 180 618 100" stroke-width=".7" opacity=".5"/></g></svg>
+  <div class="puff" style="width:180px;height:180px;right:6%;top:120px"></div>
+  <div class="puff" style="width:120px;height:120px;left:-30px;top:52%"></div>
+  <div class="puff" style="width:90px;height:90px;right:22%;bottom:40px"></div>
 </div>
 
-<div id="sys"><div id="load"><div><img src="icon-192.png" alt=""><p>กำลังเปิดระบบอนุมัติ…</p></div></div></div>
-<button id="home" title="กลับหน้าเมนูแอป" onclick="closeSys()">🏠</button>
+<div class="wrap" id="app" aria-hidden="true">
+  <header class="top">
+    <span class="wm" data-wm></span>
+    <div class="sub"><b>บริษัท รุ่งจรูญ แอนด์ ซันส์ จำกัด</b><span>ระบบงานออนไลน์</span></div>
+  </header>
+  <section class="hero">
+    <svg class="deco" viewBox="0 0 520 200" aria-hidden="true"><g fill="none" stroke="#8fc0f6" stroke-linecap="round">
+      <path d="M40 190 C 200 170 260 60 520 20" stroke-width="1.2"/><path d="M70 196 C 220 170 290 80 520 46" stroke-width=".9" opacity=".7"/>
+      <path d="M100 199 C 250 175 320 100 520 72" stroke-width=".7" opacity=".5"/><path d="M130 200 C 280 180 350 120 520 98" stroke-width=".6" opacity=".35"/>
+      <path d="M10 180 C 170 160 230 40 510 0" stroke-width=".6" opacity=".4"/></g></svg>
+    <h1><span id="greet">สวัสดี</span>,<br>ยินดีต้อนรับสู่ NEXTRCS</h1>
+    <p id="date"></p>
+  </section>
+  <main class="grid" id="grid"></main>
+  <div class="foot">v2.0 · NEXTRCS Internal Workflow App · บริษัท รุ่งจรูญ แอนด์ ซันส์ จำกัด</div>
+</div>
+
+<!-- หน้ารอโหลด -->
+<div id="splash" role="status" aria-live="polite">
+  <div>
+    <div class="stage">
+      <svg viewBox="0 0 400 400" aria-hidden="true">
+        <defs>
+          <linearGradient id="gs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8cc4fb"/><stop offset="1" stop-color="#2f6fcf"/></linearGradient>
+          <linearGradient id="gn" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5fb0fb"/><stop offset="1" stop-color="#1d5fbf"/></linearGradient>
+          <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#cfe4fb"/><stop offset=".5" stop-color="#5a9ff0"/><stop offset="1" stop-color="#1d5fbf"/></linearGradient>
+          <filter id="blur6" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="6"/></filter>
+          <radialGradient id="gh"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".6" stop-color="#e9f4ff" stop-opacity=".6"/><stop offset="1" stop-color="#e9f4ff" stop-opacity="0"/></radialGradient>
+        </defs>
+        <circle class="halo" cx="200" cy="200" r="190" fill="url(#gh)" opacity="0"/>
+        <!-- เฟรม 1–2: เส้นใยลอยเข้ามาแล้วบิดรวมกันตรงกลาง -->
+        <g id="strands" stroke="url(#gs)">
+          <path class="strand s-a" pathLength="1" stroke-width="1.6" d="M-10 118 C 70 108 140 168 200 200"/>
+          <path class="strand s-a d2" pathLength="1" stroke-width="1.4" d="M410 86 C 330 118 262 160 200 200"/>
+          <path class="strand s-a d3" pathLength="1" stroke-width="1.3" d="M330 -10 C 300 80 232 140 200 200"/>
+          <path class="strand s-a d2" pathLength="1" stroke-width="1.5" d="M58 410 C 100 320 168 252 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width="1.1" d="M410 300 C 322 290 252 242 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width="1" d="M-10 332 C 90 302 150 252 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".9" d="M138 -10 C 150 90 178 150 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".9" d="M272 410 C 252 322 222 252 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".7" d="M-10 200 C 80 160 150 210 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".7" d="M410 210 C 320 240 250 190 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".6" d="M240 -10 C 220 80 190 140 200 200"/>
+          <path class="strand s-b" pathLength="1" stroke-width=".6" d="M150 410 C 170 320 210 260 200 200"/>
+        </g>
+        <!-- เฟรม 3: เส้นใยถักเป็นตัว N -->
+        <g id="ngroup">
+          <g id="nglow" stroke="#5aaefb" filter="url(#blur6)" opacity=".7">
+            <path class="nline" pathLength="1" stroke-width="7" d="M150 268 C 146 220 154 170 150 132 C 180 172 220 228 250 268 C 246 220 254 170 250 132"/>
+          </g>
+          <g stroke="url(#gn)">
+            <path class="nline" pathLength="1" stroke-width="3" d="M150 268 C 146 220 154 170 150 132 C 180 172 220 228 250 268 C 246 220 254 170 250 132"/>
+            <path class="nline d2" pathLength="1" stroke-width="1.6" d="M156 272 C 152 222 160 172 156 128 C 186 176 214 224 244 272 C 242 222 248 170 246 128"/>
+            <path class="nline d3" pathLength="1" stroke-width="1.2" d="M144 270 C 141 218 149 168 146 136 C 176 168 224 232 255 266 C 252 218 258 168 256 136"/>
+            <path class="nline d2" pathLength="1" stroke-width="1" d="M252 132 C 262 112 276 104 292 98"/>
+            <path class="nline d3" pathLength="1" stroke-width=".8" d="M150 268 C 136 286 118 294 102 298"/>
+            <path class="nline d3" pathLength="1" stroke-width=".8" d="M250 132 C 268 118 288 116 304 118"/>
+          </g>
+        </g>
+        <!-- เฟรม 5: วงแหวนความคืบหน้า -->
+        <circle class="ring thin" pathLength="1" cx="200" cy="200" r="152" stroke="#cfe2f8" stroke-width="2" transform="rotate(-90 200 200)"/>
+        <circle class="ring spin" pathLength="1" cx="200" cy="200" r="152" stroke="url(#gr)" stroke-width="3.4" transform="rotate(-90 200 200)"/>
+      </svg>
+      <span class="wm" data-wm data-parts></span>
+    </div>
+    <div class="status" id="status">กำลังเริ่มต้น…</div>
+  </div>
+  <div class="skip" id="skip">แตะเพื่อข้าม</div>
+</div>
 
 <script>
   /* ===================== ตั้งค่าลิงก์ตรงนี้ ===================== */
   var LINKS = {
     app: 'https:\/\/script.google.com/macros/s/AKfycbyTCdS1fgxLND-qV4frJ22CNUtcl33jP0Cc745p2dgkffSdjFLvv4zDz3j1WQWjG2BH6g/exec',
     sharepoint: 'https:\/\/rungcharoonandsons.sharepoint.com/sites/RungcharoonSonsCo.Ltd/Shared Documents/ระบบอนุมัติเอกสารออนไลน์',
-    register: '',   /* ค่าเริ่มต้น — ระบบจะส่งลิงก์จริงมาให้จากหน้าผู้ดูแลระบบ */
+    register: '',   /* ค่าเริ่มต้น — ระบบส่งลิงก์จริงมาให้จากหน้าผู้ดูแลระบบ */
     teams: '',
-    line: 'https:\/\/line.me/R/ti/p/%40297zqazb'
+    manual: ''
   };
   /* ============================================================ */
 
+  /* ---------- โลโก้ ---------- */
+  var X_SVG = '<svg class="wx" viewBox="0 0 56 64" aria-hidden="true"><defs>' +
+    '<linearGradient id="gxa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5aaaf8"/><stop offset="1" stop-color="#1d5fbf"/></linearGradient>' +
+    '<linearGradient id="gxb" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7dbcfb"/><stop offset="1" stop-color="#2f74d6"/></linearGradient>' +
+    '<radialGradient id="gxd"><stop offset="0" stop-color="#e6fbff"/><stop offset=".45" stop-color="#7fe0ff"/><stop offset="1" stop-color="#38bdf8" stop-opacity="0"/></radialGradient></defs>' +
+    '<g fill="none" stroke-linecap="round">' +
+    '<path d="M7 5 C 22 20 32 44 49 59" stroke="url(#gxa)" stroke-width="9"/>' +
+    '<path d="M49 5 C 34 20 24 44 7 59" stroke="url(#gxb)" stroke-width="7.4"/>' +
+    '<path d="M2 9 C 20 24 30 40 46 62" stroke="#7db8f5" stroke-width="1.3" opacity=".7"/>' +
+    '<path d="M54 9 C 38 26 26 40 11 63" stroke="#7db8f5" stroke-width="1.1" opacity=".6"/>' +
+    '<path d="M49 59 C 52 62 56 62 59 58" stroke="#2f74d6" stroke-width="2.4" opacity=".8"/>' +
+    '<path d="M7 5 C 5 2 2 1 -1 2" stroke="#5aaaf8" stroke-width="2" opacity=".7"/></g>' +
+    '<circle cx="28" cy="32" r="9" fill="url(#gxd)"/><circle cx="28" cy="32" r="2.6" fill="#fff"/></svg>';
+  /* เฟรม 6: ประกายรอบจุดตัดของตัว X */
+  var SPARK = '<g class="spark" transform="translate(28 32)"><line x1="0" y1="-12" x2="0" y2="-26"/><line x1="9" y1="-9" x2="18" y2="-19"/>' +
+    '<line x1="-9" y1="-9" x2="-18" y2="-19"/><line x1="12" y1="0" x2="24" y2="-3"/><line x1="-12" y1="0" x2="-24" y2="-3"/></g></svg>';
+  [].forEach.call(document.querySelectorAll('[data-wm]'), function (el) {
+    el.innerHTML = el.hasAttribute('data-parts')
+      ? '<span class="p n t t1">N</span><span class="p e t t1">E</span><span class="p r">' + X_SVG.replace('</svg>', SPARK) + '</span><span class="p r t t2">TRCS</span>'
+      : '<span class="t t1">NE</span>' + X_SVG + '<span class="t t2">TRCS</span>';
+  });
+
+  /* ---------- คำทักทาย + วันที่ ---------- */
+  var h = new Date().getHours(), greet = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
+  var dt = new Date().toLocaleDateString('th-TH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).replace('พ.ศ. ', '');
+  document.getElementById('greet').textContent = greet;
+  document.getElementById('date').textContent = dt;
+
+  /* ---------- ไอคอนเส้น ---------- */
+  var IC = {
+    doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M10 12h6M10 15.5h6M10 19h4"/>',
+    po: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 3v2h6V3"/><path d="M8.5 11l2 2 4-4"/><path d="M8.5 17h7"/>',
+    sp: '<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H10l2 2h6.5A1.5 1.5 0 0 1 20 9.5v8A1.5 1.5 0 0 1 18.5 19h-13A1.5 1.5 0 0 1 4 17.5z"/><path d="M9 15.5a2.5 2.5 0 0 1 .3-4.98A3 3 0 0 1 15 11.2a2.2 2.2 0 0 1 .3 4.3z"/>',
+    teams: '<path d="M4 6.5A1.5 1.5 0 0 1 5.5 5h9A1.5 1.5 0 0 1 16 6.5v6a1.5 1.5 0 0 1-1.5 1.5H9l-3.5 3v-3A1.5 1.5 0 0 1 4 12.5z"/><path d="M16 9h2.5A1.5 1.5 0 0 1 20 10.5v5a1.5 1.5 0 0 1-1.5 1.5H18v2.5L15 17h-3.5"/>',
+    reg: '<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 9.5h16M4 15h16M10 4v16"/>',
+    book: '<path d="M5 4.5A1.5 1.5 0 0 1 6.5 3H19v15H6.5A1.5 1.5 0 0 0 5 19.5z"/><path d="M5 19.5A1.5 1.5 0 0 0 6.5 21H19v-3"/><path d="M10.2 8.6a2 2 0 1 1 2.6 1.9c-.5.2-.8.6-.8 1.1v.4"/><path d="M12 14.4v.1"/>'
+  };
+  function icon(k, color) {
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="' + color + '" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[k] + '</svg>';
+  }
   var TILES = [
-    { big: true, ic: '📋', t: 'ระบบอนุมัติเอกสาร', d: 'PR/PO · เอกสารแผนก · งาน/โครงการ', go: openSys },
-    { ic: '🗂️', bg: '#e0f2fe', t: 'คลังเอกสาร', d: 'ไฟล์ที่อนุมัติแล้วใน SharePoint', url: function () { return LINKS.sharepoint; } },
-    { ic: '📊', bg: '#dcfce7', t: 'ทะเบียนเอกสาร', d: 'Register.xlsx', url: function () { return LINKS.register; }, need: 'register' },
-    { ic: '💬', bg: '#ede9fe', t: 'Teams', d: 'แชนแนลระบบอนุมัติเอกสาร', url: function () { return LINKS.teams || 'https:\/\/teams.microsoft.com'; } },
-    { ic: '🐰', bg: '#dcfce7', t: 'แชทกับฮารุ', d: 'ถามทาง LINE', url: function () { return LINKS.line; } }
+    { pri: 1, ic: 'doc', t: 'ระบบอนุมัติเอกสาร', go: function () { openSys(''); } },
+    { ic: 'po', c: '#1d5fbf', t: 'PR / PO', go: function () { openSys('docs'); } },
+    { ic: 'sp', c: '#0f8b8d', t: 'SharePoint', d: 'คลังเอกสาร', url: 'sharepoint' },
+    { ic: 'teams', c: '#5b5fc7', t: 'Teams', url: 'teams', fallback: 'https:\/\/teams.microsoft.com' },
+    { ic: 'reg', c: '#15803d', t: 'ทะเบียนเอกสาร', url: 'register', need: 1 },
+    { ic: 'book', c: '#1d5fbf', t: 'คู่มือ', url: 'manual', need: 1 }
   ];
-
-  var h = new Date().getHours();
-  document.getElementById('greet').textContent = h < 12 ? 'สวัสดีตอนเช้า' : h < 17 ? 'สวัสดีตอนบ่าย' : 'สวัสดีตอนเย็น';
-
   function drawTiles() {
-  document.getElementById('grid').innerHTML = TILES.map(function (x, i) {
-    if (x.need && !LINKS[x.need]) return '';
-    return '<button class="tile' + (x.big ? ' big' : '') + '" onclick="tap(' + i + ')">' +
-      '<span class="ic" style="background:' + (x.bg || '') + '">' + x.ic + '</span>' +
-      '<span><b>' + x.t + '</b><br><small>' + x.d + '</small></span></button>';
-  }).join('');
+    document.getElementById('grid').innerHTML = TILES.map(function (x, i) {
+      if (x.need && !LINKS[x.url]) return '';
+      return '<button class="tile' + (x.pri ? ' pri' : '') + '" onclick="tap(' + i + ')">' + icon(x.ic, x.pri ? '#fff' : x.c) +
+        '<b>' + x.t + '</b>' + (x.d ? '<small>' + x.d + '</small>' : '') + '</button>';
+    }).join('');
   }
   drawTiles();
-  /* อ่านลิงก์ปุ่มล่าสุดจากระบบ (ตั้งที่หน้าผู้ดูแลระบบ) แล้วจำไว้ในเครื่อง */
-  try { var sv = JSON.parse(localStorage.getItem('haru_links') || 'null'); if (sv) { applyLinks(sv); } } catch (e) {}
-  function applyLinks(o) { ['sharepoint', 'register', 'teams', 'line'].forEach(function (k) { if (o && o[k] !== undefined && (o[k] || k === 'register')) LINKS[k] = o[k]; }); drawTiles(); }
+
+  /* ลิงก์ปุ่มล่าสุดจากระบบ (ตั้งที่หน้าผู้ดูแลระบบ) — จำไว้ในเครื่อง */
+  function applyLinks(o) { ['sharepoint', 'register', 'teams', 'manual'].forEach(function (k) { if (o && o[k] !== undefined && (o[k] || k === 'register' || k === 'manual')) LINKS[k] = o[k]; }); drawTiles(); }
+  try { var sv = JSON.parse(localStorage.getItem('nextrcs_links') || localStorage.getItem('haru_links') || 'null'); if (sv) applyLinks(sv); } catch (e) {}
   if (LINKS.app.indexOf('/exec') >= 0 && navigator.onLine) {
     fetch(LINKS.app + '?links=1').then(function (r) { return r.json(); }).then(function (o) {
-      applyLinks(o); try { localStorage.setItem('haru_links', JSON.stringify(o)); } catch (e) {}
+      applyLinks(o); try { localStorage.setItem('nextrcs_links', JSON.stringify(o)); } catch (e) {}
     }).catch(function () {});
   }
-
   function tap(i) {
     var x = TILES[i];
     if (x.go) return x.go();
-    window.open(encodeURI(decodeURI(x.url())), '_blank');   /* SharePoint/Teams/LINE เปิดในแอปของมันเอง (ถ้ามีในเครื่อง) */
+    var u = LINKS[x.url] || x.fallback; if (!u) return;
+    window.open(encodeURI(decodeURI(u)), '_blank');   /* SharePoint/Teams เปิดในแอปของมันเอง (ถ้ามีในเครื่อง) */
   }
 
-  var frame = null;
-  function loadSys() {
-    if (frame || LINKS.app.indexOf('/exec') < 0) return;
-    frame = document.createElement('iframe');
-    frame.src = LINKS.app; frame.title = 'ระบบอนุมัติเอกสารออนไลน์';
-    frame.allow = 'clipboard-read; clipboard-write; camera; fullscreen';
-    frame.style.visibility = 'hidden';
-    frame.onload = function () { frame.style.visibility = 'visible'; document.getElementById('load').style.display = 'none'; };
-    document.getElementById('sys').appendChild(frame);
-    /* รอสัญญาณ "ระบบโหลดแล้ว" จากหน้าระบบ — ถ้าไม่มาใน 12 วินาที แปลว่าเปิดในแอปไม่ได้ */
-    clearTimeout(window._failT);
-    window._failT = setTimeout(function () { if (!ready) showHelp(); }, 10000);
+  /* ---------- หน้ารอโหลด: เดินเฟรม 1 → 6 ---------- */
+  var SP = document.getElementById('splash'), ST = document.getElementById('status'), timers = [];
+  var FRAMES = [[0, 'f1', 'กำลังเริ่มต้น…'], [650, 'f2', 'กำลังเชื่อมต่อ…'], [1350, 'f3', 'กำลังโหลดข้อมูล…'], [2150, 'f4', 'เกือบเสร็จแล้ว…'],
+    [2700, 'f5', 'พร้อมใช้งาน'], [3500, 'f6', 'พร้อมใช้งาน']];
+  function resetSplash() { timers.forEach(clearTimeout); timers = []; SP.className = ''; void SP.offsetWidth; }
+  function playSplash(opts) {
+    opts = opts || {};
+    resetSplash();
+    var list = opts.hold ? FRAMES.slice(0, 3) : FRAMES;
+    list.forEach(function (f) {
+      timers.push(setTimeout(function () { SP.classList.add(f[1]); ST.textContent = opts.hold && f[1] === 'f3' ? 'กำลังเปิดระบบ…' : f[2]; if (f[1] === 'f6') SP.classList.add('bright'); }, f[0]));
+    });
+    if (opts.hold) { timers.push(setTimeout(function () { SP.classList.add('hold'); }, 2000)); return; }
+    timers.push(setTimeout(hideSplash, 4300));
   }
-  var ready = false;
-  window.addEventListener('message', function (e) {
-    if (e.data && e.data.haru === 'ready') {
-      ready = true; clearTimeout(window._failT); hideHelp();
-      frame.style.visibility = 'visible'; document.getElementById('load').style.display = 'none';
-    }
-  });
-  /* แถบช่วยเหลือด้านล่าง (ไม่บังหน้าระบบ) — ขึ้นเมื่อยังไม่ได้รับสัญญาณจากระบบใน 10 วินาที */
-  function showHelp() {
-    if (document.getElementById('help')) return;
-    var b = document.createElement('div'); b.id = 'help';
-    b.innerHTML = '<span>ระบบไม่ขึ้น?</span>' +
-      '<button onclick="window.open(LINKS.app,\'_blank\')">เปิดในเบราว์เซอร์</button>' +
-      '<button onclick="goDirect()">เปิดแบบเต็มหน้าต่างเสมอ</button>' +
-      '<button class="x" onclick="hideHelp()" title="ปิด">✕</button>';
-    document.body.appendChild(b);
-  }
-  function hideHelp() { var b = document.getElementById('help'); if (b) b.remove(); }
-  /* โหมดเปิดตรง: กดปุ่มระบบแล้วเปิดหน้าระบบเต็มหน้าต่าง (ไม่ฝังในแอป) — จำไว้ในเครื่องนี้ */
-  function goDirect() { try { localStorage.removeItem('haru_embed'); } catch (e) {} location.href = LINKS.app; }
-  function openSys() {
+  function hideSplash() { timers.forEach(clearTimeout); SP.classList.add('out'); document.getElementById('app').removeAttribute('aria-hidden'); }
+  SP.addEventListener('click', function () { if (!SP.classList.contains('hold')) hideSplash(); });
+
+  /* เล่นเต็มครั้งแรกของวัน · เปิดซ้ำวันเดียวกันเล่นสั้นลง */
+  var today = new Date().toDateString(), seen = '';
+  try { seen = localStorage.getItem('nextrcs_splash'); localStorage.setItem('nextrcs_splash', today); } catch (e) {}
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) hideSplash();
+  else if (seen === today) { playSplash(); timers.push(setTimeout(hideSplash, 1600)); }
+  else playSplash();
+
+  /* ---------- เปิดระบบ ---------- */
+  function openSys(page) {
     if (LINKS.app.indexOf('/exec') < 0) { alert('ยังไม่ได้ใส่ลิงก์ระบบในไฟล์ index.html (LINKS.app)'); return; }
     if (!navigator.onLine) { alert('ไม่มีอินเทอร์เน็ต'); return; }
-    /* ค่าเริ่มต้น: เปิดหน้าระบบตรงในหน้าต่างแอป (เบราว์เซอร์รุ่นใหม่มักบล็อกการฝังเว็บ Google)
-       ถ้าอยากลองแบบฝังในแอป: ตั้ง localStorage haru_embed = 1 */
-    var embed = false; try { embed = localStorage.getItem('haru_embed') === '1'; } catch (e) {}
-    if (!embed) { location.href = LINKS.app; return; }
-    loadSys(); document.getElementById('sys').classList.add('on');
-    history.pushState({ sys: 1 }, '');
+    SP.classList.remove('out'); document.getElementById('skip').style.display = 'none';
+    playSplash({ hold: true });
+    var u = LINKS.app + (page ? '?p=' + page : '');
+    setTimeout(function () { location.href = u; }, 350);   /* หน้ารอโหลดเล่นต่อจนหน้าระบบขึ้น */
   }
-  function closeSys() { if (history.state && history.state.sys) history.back(); else document.getElementById('sys').classList.remove('on'); }
-  window.addEventListener('popstate', function () { document.getElementById('sys').classList.remove('on'); });   /* ปุ่มย้อนกลับของมือถือ = กลับหน้าเมนู */
+  /* กลับมาหน้านี้ด้วยปุ่มย้อนกลับ → ซ่อนหน้ารอโหลดที่ค้างไว้ */
+  window.addEventListener('pageshow', function (e) { if (e.persisted) { resetSplash(); hideSplash(); } });
 
-  var _embed = false; try { _embed = localStorage.getItem('haru_embed') === '1'; } catch (e) {}
-  if (navigator.onLine && _embed) setTimeout(loadSys, 300);   /* โหลดระบบรอไว้ก่อน กดแล้วเปิดไว */
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(function () {});
 </script>
 </body>
